@@ -1,0 +1,32 @@
+name: Mise à jour du site
+on:
+  schedule:
+    - cron: "17 6,17 * * *"   # heure UTC : matin et fin de journée
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: site
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 maj.py
+      - run: |
+          git config user.name "robot"
+          git config user.email "robot@users.noreply.github.com"
+          git add jeux.json index.html
+          git diff --cached --quiet || git commit -m "Mise à jour"
+          git push
+      - run: mkdir _site && cp index.html _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: pages
