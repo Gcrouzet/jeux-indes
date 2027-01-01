@@ -11,7 +11,7 @@ concurrency: site
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -21,10 +21,10 @@ jobs:
       - run: |
           git config user.name "robot"
           git config user.email "robot@users.noreply.github.com"
-          git add jeux.json index.html
+          git add sorties.json *.html
           git diff --cached --quiet || git commit -m "Mise à jour"
           git push
-      - run: mkdir _site && cp index.html _site/
+      - run: mkdir _site && cp *.html _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
